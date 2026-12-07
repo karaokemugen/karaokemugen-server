@@ -38,6 +38,9 @@ sw.*
 
 kmserver-core/dist/
 
+# browser tests
+test-results/
+
 .env
 
 .yarn/*

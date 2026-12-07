@@ -121,3 +121,46 @@ deploy_dev:
     url: https://mugen.re
   only:
   - dev
+
+test-browser:
+  stage: test
+  interruptible: true
+  needs: []
+  image: node:22
+  tags:
+    - $RUNNER_LINUX
+  services:
+    - postgres:17
+  variables:
+    POSTGRES_USER: karaokemugen_server
+    POSTGRES_PASSWORD: musubi
+    PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.cache/ms-playwright
+    # CI containers run as root
+    ROOT_OVERRIDE: "1"
+  cache:
+    - key: km-server-browser-${CI_COMMIT_REF_SLUG}
+      paths:
+        - .yarn/cache
+        - kmexplorer/.nuxt
+    - key:
+        prefix: km-playwright
+        files:
+          - yarn.lock
+      paths:
+        - .cache/ms-playwright/
+  artifacts:
+    when: on_failure
+    expire_in: 1 week
+    paths:
+      - test-results/
+      - app/logs/
+  script:
+    - yarn install --immutable
+    - yarn playwright install --with-deps chromium
+    - apt-get install -y --no-install-recommends ffmpeg
+    - cp -f config.CICD.yml app/config.yml
+    - node util/createExtensions.mjs
+    - yarn test:browser --reporter=list
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+    - when: never

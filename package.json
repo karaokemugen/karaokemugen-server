@@ -32,6 +32,7 @@
       "start": "yarn workspace kmserver-core start",
       "watch:core": "yarn workspace kmserver-core watch",
       "watch:kmexplorer": "yarn workspace kmexplorer watch",
+      "test:browser": "playwright test --config testBrowser/playwright.config.ts",
       "pull": "git pull && git submodule sync --recursive && git submodule update --init --recursive"
    },
    "bugs": {
@@ -46,5 +47,8 @@
       "bulma@^0.9.4": "patch:bulma@npm%3A0.9.4#./.yarn/patches/bulma-npm-0.9.4-31b34939be.patch",
       "bulma@0.9.4": "patch:bulma@npm%3A0.9.4#./.yarn/patches/bulma-npm-0.9.4-31b34939be.patch",
       "@types/express": "4.17.21"
+   },
+   "devDependencies": {
+      "@playwright/test": "^1.65.2"
    }
 }

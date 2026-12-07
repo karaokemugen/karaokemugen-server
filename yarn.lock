@@ -4894,6 +4894,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@playwright/test@npm:^1.65.2":
+  version: 1.65.2
+  resolution: "@playwright/test@npm:1.65.2"
+  dependencies:
+    playwright: 1.65.2
+  bin:
+    playwright: cli.js
+  checksum: edd96189d04c9f0f4baeaba62ca037f5acf2c7fb9f68a2d390cc38bdbd676e9a235402ff1cd746488753bd29be8bf188cdde0dfd9f5c49a7d7963bbb24e5bd22
+  languageName: node
+  linkType: hard
+
 "@polka/url@npm:^1.0.0-next.24":
   version: 1.0.0-next.29
   resolution: "@polka/url@npm:1.0.0-next.29"
@@ -13557,6 +13568,8 @@ __metadata:
 "karaokemugen-server@workspace:.":
   version: 0.0.0-use.local
   resolution: "karaokemugen-server@workspace:."
+  dependencies:
+    "@playwright/test": ^1.65.2
   languageName: unknown
   linkType: soft
 
@@ -16621,6 +16634,26 @@ __metadata:
     exsolve: ^1.1.3
     pathe: ^2.0.3
   checksum: b388a6096b113e2349863d6596073f03dade98cd7408abfabc92fe1c3f2c2c501a69a3c34677840a071bfeea05cb6aaee3b644928b297244881263b76270e19d
+  languageName: node
+  linkType: hard
+
+"playwright-core@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright-core@npm:1.65.2"
+  bin:
+    playwright-core: cli.js
+  checksum: 036ea58c648ced96c54164a20cf7c21f466d8341d84b4160453e9cd38ed1158492c128df6e469eeb428e0f7dc60258c224ecc53538b09cd098f3398f9f26aa25
+  languageName: node
+  linkType: hard
+
+"playwright@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright@npm:1.65.2"
+  dependencies:
+    playwright-core: 1.65.2
+  bin:
+    playwright: cli.js
+  checksum: 4aaa07ab3a2ce3630a67e51987a3b6d59f2a502450e8574207efb9399c70897f8c0152ca83e92dc913a1e43879854b0eb3b53957a4d6f08b97bd10cdc63346a7
   languageName: node
   linkType: hard
 

@@ -1,0 +1,34 @@
+# Config for end-to-end browser tests
+App:
+  InstanceID: 00000000-0000-4000-8000-000000000000
+  JwtSecret: browser-tests
+System:
+  Database:
+    username: karaokemugen_server
+    password: musubi
+    host: postgres
+    database: karaokemugen_server
+    port: 5432
+  Repositories:
+    - Name: mugen.re
+      Online: true
+      Enabled: true
+      BaseDir: repos/mugen.re/json
+      Path:
+        Medias:
+          - repos/mugen.re/medias
+      Git:
+        URL: https://gitlab.com/karaokemugen/bases/mugenre-database.git
+        Branch: main
+Frontend:
+  Port: 1350
+  Host: localhost
+  Secure: false
+Hardsub:
+  Enabled: false
+Gitlab:
+  Enabled: false
+Mail:
+  Enabled: false
+Online:
+  ErrorTracking: false
