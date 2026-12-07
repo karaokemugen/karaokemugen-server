@@ -54,9 +54,11 @@ async function wrappedGenerateHS(payload: [string, string, string, string, strin
 	if (subPath) {
 		await fs.copyFile(subPath, assPathTemp);
 	}
+	const outputFileTemp = outputFile.replace(/(\.[^.]+)$/, '.tmp$1'); // Put tmp before the file extension since ffmpeg needs the extension for the encoding
 	try {
 		const hardsubConfigOptions = getConfig().Hardsub?.Encoding;
-		await createHardsub(mediaPath, assPathTemp, fontsDir, outputFile, loudnorm, hardsubConfigToEncodingOptions(hardsubConfigOptions));
+		await createHardsub(mediaPath, assPathTemp, fontsDir, outputFileTemp, loudnorm, hardsubConfigToEncodingOptions(hardsubConfigOptions));
+		await fs.rename(outputFileTemp, outputFile);
 		hardsubsBeingProcessed.delete(kid);
 		logger.info(`Hardsub for ${mediaPath} created`, { service });
 		logger.info(`${queue.length()} hardsubs left in queue`, { service });
