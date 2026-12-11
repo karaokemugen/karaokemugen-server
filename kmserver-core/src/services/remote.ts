@@ -9,6 +9,7 @@ import {
 	deleteOldRemoteTokens,
 	deleteToken,
 	insertNewToken,
+	selectRemoteCodes,
 	selectRemoteTokens,
 	updateRemoteToken,
 	updateRemoteTokenCode
@@ -63,15 +64,63 @@ export async function promoteToken(token: string, code: string) {
 	return updateRemoteTokenCode(token, code);
 }
 
-async function findFreeCode() {
-	let code = '';
-	const tokens = await selectRemoteTokens();
-	const codesSet = new Set(tokens.map(t => t.code));
-	while (code === '') {
-		code = generate({ charset: 'alphabetic', length: 4, readable: true, capitalization: 'lowercase' });
-		if (codesSet.has(code)) code = '';
+function getClientIp(socket: Socket): string {
+	const address = socket.handshake.address;
+	const fromTrustedProxy = address === '127.0.0.1' || address === '::ffff:127.0.0.1' || address === '::1';
+	const forwarded = socket.handshake.headers['x-forwarded-for'];
+	if (fromTrustedProxy && forwarded) {
+		const chain = (Array.isArray(forwarded) ? forwarded.join(',') : forwarded)
+			.split(',')
+			.map(ip => ip.trim())
+			.filter(ip => ip !== '');
+		if (chain.length > 0) return chain[chain.length - 1];
 	}
-	return code;
+	return address;
+}
+
+// Prevent code registration abuse by limiting the request count per ip over a timespan
+const NEW_CODE_LIMIT = 5;
+const NEW_CODE_LIMIT_TIMEOUT = 30 * 60 * 1000; // 30 minutes
+const CODE_MIN_LENGTH = 4;
+const CODE_MAX_LENGTH = 8;
+const CODE_CHARSET = 'abcdefghijkmnopqrstuvwxyz'; // Exclude L to avoid confusion with I
+const newCodeRequests: Map<string, number[]> = new Map();
+
+function canRequestNewCode(ip: string): boolean {
+	const now = Date.now();
+	const recent = (newCodeRequests.get(ip) || []).filter(time => now - time < NEW_CODE_LIMIT_TIMEOUT);
+	if (recent.length >= NEW_CODE_LIMIT) {
+		newCodeRequests.set(ip, recent);
+		return false;
+	}
+	recent.push(now);
+	newCodeRequests.set(ip, recent);
+	
+	// Cleanup
+	if (newCodeRequests.size > 10_000) {
+		for (const [key, times] of newCodeRequests) {
+			if (times.every(time => now - time >= NEW_CODE_LIMIT_TIMEOUT)) newCodeRequests.delete(key);
+		}
+	}
+	return true;
+}
+
+async function findFreeCode() {
+	const codesSet = new Set(await selectRemoteCodes());
+	const usedPerLength: Map<number, number> = new Map();
+	for (const code of codesSet) usedPerLength.set(code.length, (usedPerLength.get(code.length) || 0) + 1);
+	for (let length = CODE_MIN_LENGTH; length <= CODE_MAX_LENGTH; length++) {
+		if ((usedPerLength.get(length) || 0) >= CODE_CHARSET.length ** length) {
+			logger.warn(`All ${length}-letter remote codes are taken, trying ${length + 1} letters`, {service});
+			continue;
+		}
+		for (let attempt = 0; attempt < 20; attempt++) {
+			const code = generate({ charset: CODE_CHARSET, length });
+			if (!codesSet.has(code)) return code;
+		}
+		logger.warn(`No free ${length}-letter remote code after 20 attempts, trying ${length + 1} letters`, {service});
+	}
+	throw new Error(`No free remote code found up to ${CODE_MAX_LENGTH} letters`);
 }
 
 export async function startRemote(socket: Socket, req: RemoteSettings): Promise<RemoteResponse> {
@@ -82,8 +131,7 @@ export async function startRemote(socket: Socket, req: RemoteSettings): Promise<
 		if (instance) {
 			try {
 				// All good! Setup remote with the authenticated code
-				const forwarded = socket.handshake.headers['x-forwarded-for'] as string;
-				updateRemoteToken(instance.token, forwarded?.split(', ')[0] || socket.conn.remoteAddress).catch(err => {
+				updateRemoteToken(instance.token, getClientIp(socket)).catch(err => {
 					logger.warn('Cannot update instance last use', {service, obj: err});
 				});
 				setupRemote(instance.code, req.version, socket);
@@ -107,10 +155,15 @@ export async function startRemote(socket: Socket, req: RemoteSettings): Promise<
 			return { err: true, reason: 'INVALID_TOKEN' };
 		}
 	} else {
+		const ip = getClientIp(socket);
+		if (!canRequestNewCode(ip)) {
+			logger.warn(`Too many new remote codes requested from ${ip}, refusing`, {service});
+			return { err: true, reason: 'TOO_MANY_REQUESTS' };
+		}
 		try {
 			const code = await findFreeCode();
 			const token = uuidV4();
-			await insertNewToken(code, token, socket.handshake.address);
+			await insertNewToken(code, token, ip);
 			setupRemote(code, req.version, socket);
 			return { host: `${code}.${getConfig().Frontend.Host}`, code, token };
 		} catch (err) {

@@ -33,3 +33,8 @@ export function updateRemoteToken(token: string, ip: string) {
 export async function updateRemoteTokenCode(token: string, newCode: string) {
 	return db().query(sql.updateRemoteTokenCode, [newCode, token]);
 }
+
+export async function selectRemoteCodes(): Promise<string[]> {
+	const res = await db().query(sql.selectCodes);
+	return res.rows.map((row: { code: string }) => row.code);
+}
