@@ -171,7 +171,6 @@ SELECT COUNT(*)::integer AS count FROM (
 	SELECT
 		DISTINCT ak.pk_kid AS kid
 	FROM ${fromClauses.join(', ')}
-	LEFT JOIN playlist_content plc ON plc.fk_kid = ak.pk_kid
 	${joinClause}
 ${additionalFrom.join('')}
 WHERE ${includeStaging ? 'TRUE' : 'ak.repository != \'Staging\''}
