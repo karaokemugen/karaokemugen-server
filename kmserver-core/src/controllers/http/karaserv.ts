@@ -44,7 +44,7 @@ export default function KSController(router: Router) {
 					from: z.coerce.number().int().min(0).optional(),
 					size: z.coerce.number().int().min(1).optional(),
 					q: zQParam.optional(),
-					order: z.enum(orderParams).optional(),
+					order: z.enum([...orderParams, 'az']).optional(), // az is only used on user favorites page
 					random: z.coerce.number().int().min(0).optional(),
 					favorites: z.string().optional(),
 					safeOnly: z.coerce.boolean().optional(),
