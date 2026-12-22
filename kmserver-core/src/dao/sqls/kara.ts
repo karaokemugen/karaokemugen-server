@@ -341,7 +341,7 @@ VALUES(
 `;
 
 export const deleteKaraStats = `
-DELETE FROM kara_stats WHERE fk_kid NOT IN (SELECT fk_kid FROM all_karas);
+DELETE FROM kara_stats WHERE fk_kid NOT IN (SELECT pk_kid FROM all_karas);
 `;
 
 export const selectAllKIDs = (singleKID: string) => `
