@@ -272,36 +272,36 @@ export const selectBaseStats = `SELECT
 export const refreshKaraStats = {
 	played: `
 		SELECT ak.pk_kid AS fk_kid,
-			COUNT(sp.fk_kid) AS played
+			COUNT(sp.fk_kid) FILTER (WHERE ss.flag_banned IS NOT TRUE) AS played
 		FROM all_karas ak
 		LEFT JOIN stats_played sp ON sp.fk_kid = ak.pk_kid
-		LEFT JOIN stats_session ss ON ss.pk_seid = sp.fk_seid AND ss.flag_banned = FALSE
+		LEFT JOIN stats_session ss ON ss.pk_seid = sp.fk_seid
 		GROUP BY ak.pk_kid
 	`,
 	playedRecently: `
 		SELECT ak.pk_kid AS fk_kid,
-			COUNT(sp.fk_kid) AS played_recently
+			COUNT(sp.fk_kid) FILTER (WHERE ss.flag_banned IS NOT TRUE) AS played_recently
 		FROM all_karas ak
 		LEFT JOIN stats_played sp ON sp.fk_kid = ak.pk_kid
 			AND sp.played_at >= current_date - interval '1' year
-		LEFT JOIN stats_session ss ON ss.pk_seid = sp.fk_seid AND ss.flag_banned = FALSE
+		LEFT JOIN stats_session ss ON ss.pk_seid = sp.fk_seid
 		GROUP BY ak.pk_kid
 	`,
 	requested: `
 		SELECT ak.pk_kid AS fk_kid,
-			COUNT(sr.fk_kid) AS requested
+			COUNT(sr.fk_kid) FILTER (WHERE ss.flag_banned IS NOT TRUE) AS requested
 		FROM all_karas ak
 		LEFT JOIN stats_requested sr ON sr.fk_kid = ak.pk_kid
-		LEFT JOIN stats_session ss ON ss.pk_seid = sr.fk_seid AND ss.flag_banned = FALSE
+		LEFT JOIN stats_session ss ON ss.pk_seid = sr.fk_seid
 		GROUP BY ak.pk_kid
 	`,
 	requestedRecently: `
 		SELECT ak.pk_kid AS fk_kid,
-			COUNT(sr.fk_kid) AS requested_recently
+			COUNT(sr.fk_kid) FILTER (WHERE ss.flag_banned IS NOT TRUE) AS requested_recently
 		FROM all_karas ak
 		LEFT JOIN stats_requested sr ON sr.fk_kid = ak.pk_kid
 			AND sr.requested_at >= current_date - interval '1' year
-		LEFT JOIN stats_session ss ON ss.pk_seid = sr.fk_seid AND ss.flag_banned = FALSE
+		LEFT JOIN stats_session ss ON ss.pk_seid = sr.fk_seid
 		GROUP BY ak.pk_kid
 	`,
 	favorited: `
