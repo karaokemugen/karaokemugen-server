@@ -137,7 +137,7 @@
 	},
 	"error": {
 		"generic": "Fazi",
-		"not_found_tag": "N'eo ket bet kavet an tikedenn",
+		"not_found_tag": "N'eo ket bet kavet an dikedenn",
 		"remote": "Fazi o kargañ listenn ar remotes",
 		"private_profile": "Ar profil zo prevez.",
 		"not_found_profile": "Ne c'heller ket kavet an implijer-mañ",
@@ -204,7 +204,7 @@
 		"random": "Stlepel ar diñsoù",
 		"play_random_song": "Seniñ ur ganaouenn dre zegouezh",
 		"kara_suggest": "Kinnig ur c'hara",
-		"tags": "All…",
+		"tags": "Ar re all…",
 		"add_repository": "Ouzhpennañ ar c'havlec'hiad-mañ d'an arload",
 		"karas": "Kanaouennoù",
 		"warnings": "Diwalloù",
@@ -240,8 +240,8 @@
 			"most_played_recently": "Sonet ar muiañ (nevez zo)",
 			"recent": "Dre zeiziad krouiñ",
 			"most_favorites": "Ar muiañ pennrollet",
-			"most_requested": "Ar muiañ goulennet",
-			"most_requested_recently": "Ar muiañ goulennet (nevez zo)",
+			"most_requested": "Muiañ goulennet",
+			"most_requested_recently": "Muiañ goulennet (nevez zo)",
 			"username": "Dre anvioù implijer",
 			"added_at": "Dre zeiziad ouzhpennañ"
 		},
@@ -256,7 +256,7 @@
 			"playlist": "Anvioù, implijerien…",
 			"user": "Anvioù implijer…",
 			"kara": "Oberennoù, kanerien, anvioù…",
-			"tag": "Anvioù an dikedennoù…",
+			"tag": "Anvioù an tikedennoù…",
 			"submissions": "Anvioù"
 		},
 		"types": {
@@ -406,7 +406,7 @@
 					"fallback_song_name_lang": "Eil gwellvez diskouez anv ar ganaouennoù"
 				}
 			},
-			"submit": "Saveteiñ",
+			"submit": "Enrollañ",
 			"delete": "Dilemel ar gont",
 			"title": "Kemmañ profil",
 			"select_avatar": "Dibab an avatar",
@@ -484,7 +484,7 @@
 		},
 		"create_edit_playlist": {
 			"name": "Anv",
-			"submit_create": "Saveteiñ",
+			"submit_create": "Enrollañ",
 			"submit_edit": "Kemmañ",
 			"description": "Deskrivadur",
 			"title_create": "Krouiñ ur roll-lenn",
