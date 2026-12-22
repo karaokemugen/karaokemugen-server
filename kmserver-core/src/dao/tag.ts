@@ -36,6 +36,8 @@ export async function selectTags(params: TagParams): Promise<DBTag[]> {
 
 	const query = sql.selectTags({
 		...sharedOpts,
+		// Without a text filter or a tag ID nearly every tag of the type is listed, counting the whole type is cheaper then.
+		countScoped: !!params.filter || !!params.tid,
 		orderClause:
 			singleType && params.order === 'karacount'
 				? 'karacounttype DESC NULLS LAST, at.name'

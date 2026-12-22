@@ -1,5 +1,13 @@
 // Tags SQL
 
+const karaIsInCollection = (collectionType: number, kid: string) => `EXISTS (
+		SELECT 1
+		FROM all_kara_tag akc
+		WHERE akc.type = ${collectionType}
+		  AND akc.fk_tid = ANY(:collections::uuid[])
+		  AND akc.fk_kid = ${kid}
+	)`;
+
 const tagScopeCTEs = (o: {
 	filterClauses: string[];
 	withCollections: boolean;
@@ -8,15 +16,6 @@ const tagScopeCTEs = (o: {
 	collectionType: number;
 }) => {
 	const parts: string[] = [];
-
-	if (o.withCollections) {
-		parts.push(`kara_available AS (
-	SELECT DISTINCT akt.fk_kid
-	FROM all_kara_tag akt
-	WHERE akt.type = ${o.collectionType}
-	  AND akt.fk_tid = ANY(:collections::uuid[])
-)`);
-	}
 
 	parts.push(`tags_filtered AS (
 	SELECT at.pk_tid
@@ -34,7 +33,7 @@ const tagScopeCTEs = (o: {
 		FROM all_kara_tag akt
 		WHERE akt.fk_tid = tf.pk_tid
 		  ${o.singleType ? 'AND akt.type = :type' : ''}
-		  ${o.withCollections ? 'AND akt.fk_kid IN (SELECT fk_kid FROM kara_available)' : ''}
+		  ${o.withCollections ? `AND ${karaIsInCollection(o.collectionType, 'akt.fk_kid')}` : ''}
 	)` : ''}
 )`);
 
@@ -47,6 +46,7 @@ export const selectTags = (o: {
 	singleType: boolean;
 	stripEmpty: boolean;
 	collectionType: number;
+	countScoped: boolean;
 	orderClause: string;
 	limitClause: string;
 	offsetClause: string;
@@ -58,8 +58,8 @@ ${o.singleType ? `
 		   count(*)::int AS karacounttype
 	FROM all_kara_tag akt
 	WHERE akt.type = :type
-	  AND akt.fk_tid IN (SELECT pk_tid FROM tags_scoped)
-	  ${o.withCollections ? 'AND akt.fk_kid IN (SELECT fk_kid FROM kara_available)' : ''}
+	  ${o.countScoped ? 'AND akt.fk_tid IN (SELECT pk_tid FROM tags_scoped)' : ''}
+	  ${o.withCollections ? `AND ${karaIsInCollection(o.collectionType, 'akt.fk_kid')}` : ''}
 	GROUP BY akt.fk_tid
 ` : `
 	SELECT akt.fk_tid,
@@ -68,7 +68,7 @@ ${o.singleType ? `
 		SELECT fk_tid, type, count(*)::int AS c
 		FROM all_kara_tag
 		WHERE fk_tid IN (SELECT pk_tid FROM tags_scoped)
-		  ${o.withCollections ? 'AND fk_kid IN (SELECT fk_kid FROM kara_available)' : ''}
+		  ${o.withCollections ? `AND ${karaIsInCollection(o.collectionType, 'all_kara_tag.fk_kid')}` : ''}
 		GROUP BY fk_tid, type
 	) akt
 	GROUP BY akt.fk_tid
