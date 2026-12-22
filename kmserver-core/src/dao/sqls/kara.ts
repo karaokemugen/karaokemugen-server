@@ -16,7 +16,7 @@ export const selectAllMedias = (collectionClauses: string[]) => `
 				.map(clause => `(${clause})`)
 				.join(
 					' OR '
-				)}) OR jsonb_array_length(jsonb_path_query_array( ak.tags, '$[*] ? (@.type_in_kara == 16)')) = 0)`
+				)}) OR (ak.tags IS NOT NULL AND strpos(array_to_string(ak.tid, ',') || ',', '~16,') = 0))`
 		: ''
 }
 
@@ -144,7 +144,7 @@ WHERE ${includeStaging ? 'TRUE' : 'ak.repository != \'Staging\''}
 				.map(clause => `(${clause})`)
 				.join(
 					' OR '
-				)}) OR jsonb_array_length(jsonb_path_query_array( ak.tags, '$[*] ? (@.type_in_kara == 16)')) = 0)`
+				)}) OR (ak.tags IS NOT NULL AND strpos(array_to_string(ak.tid, ',') || ',', '~16,') = 0))`
 		: ''
 
 	}
@@ -180,7 +180,7 @@ WHERE ${includeStaging ? 'TRUE' : 'ak.repository != \'Staging\''}
 				.map(clause => `(${clause})`)
 				.join(
 					' OR '
-				)}) OR jsonb_array_length(jsonb_path_query_array( ak.tags, '$[*] ? (@.type_in_kara == 16)')) = 0)`
+				)}) OR (ak.tags IS NOT NULL AND strpos(array_to_string(ak.tid, ',') || ',', '~16,') = 0))`
 		: ''
     }
 	${filterClauses.map(clause => `AND (${clause})`).reduce((a, b) => (`${a} ${b}`), '')}
@@ -273,7 +273,7 @@ ${collectionClauses.length > 0
 			.map(clause => `(${clause})`)
 			.join(
 				' OR '
-			)}) OR jsonb_array_length(jsonb_path_query_array( ak.tags, '$[*] ? (@.type_in_kara == 16)')) = 0)`
+			)}) OR (ak.tags IS NOT NULL AND strpos(array_to_string(ak.tid, ',') || ',', '~16,') = 0))`
 	: ''
 }
 GROUP BY k.year
