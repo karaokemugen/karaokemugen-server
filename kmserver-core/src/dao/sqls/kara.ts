@@ -47,33 +47,17 @@ my_favorited AS (
 	FROM users_favorites
 	WHERE fk_login ${myUsername ? '= :myusername' : 'IS NULL'}
 ),
-parents_agg AS (
-    SELECT fk_kid_child AS pk_kid,
-           array_agg(DISTINCT fk_kid_parent) AS parent_ids
-    FROM kara_relation
-    GROUP BY fk_kid_child
-),
-children_agg AS (
-    SELECT fk_kid_parent AS pk_kid,
-           array_agg(DISTINCT fk_kid_child) AS child_ids
-    FROM kara_relation
-    GROUP BY fk_kid_parent
-),
-siblings_agg AS (
-    SELECT p.pk_kid,
-           array_remove(array_agg(DISTINCT kr2.fk_kid_child), p.pk_kid) AS sibling_ids
-    FROM parents_agg p
-    JOIN kara_relation kr2 ON kr2.fk_kid_parent = ANY(p.parent_ids)
-    GROUP BY p.pk_kid
-),
-playlists_agg AS (
-    SELECT fk_kid AS pk_kid,
-           array_agg(DISTINCT fk_plaid) AS playlist_ids
-    FROM playlist_content
-    GROUP BY fk_kid
-),
 ${withCTE.join(', \n')}
-
+${random || forPlayer ? '' : `
+SELECT page.*,
+	COALESCE((SELECT array_agg(DISTINCT plc.fk_plaid) FROM playlist_content plc WHERE plc.fk_kid = page.kid), array[]::uuid[]) AS playlists,
+	COALESCE((SELECT array_agg(DISTINCT krc.fk_kid_parent) FROM kara_relation krc WHERE krc.fk_kid_child = page.kid), array[]::uuid[]) AS parents,
+	COALESCE((SELECT array_agg(DISTINCT krp.fk_kid_child) FROM kara_relation krp WHERE krp.fk_kid_parent = page.kid), array[]::uuid[]) AS children,
+	COALESCE((SELECT array_remove(array_agg(DISTINCT krs.fk_kid_child), page.kid)
+		FROM kara_relation krc
+		JOIN kara_relation krs ON krs.fk_kid_parent = krc.fk_kid_parent
+		WHERE krc.fk_kid_child = page.kid), array[]::uuid[]) AS siblings
+FROM (`}
 SELECT
   ak.pk_kid AS kid,
   ${random ? 'true as dummy' : `
@@ -109,11 +93,7 @@ SELECT
 		ksub.subchecksum AS subchecksum,
 		ak.songname as songname,
 		(mf.fk_kid IS NOT NULL) AS flag_favorites,
-		${sensitiveTagsClause} AS flag_sensitive_content,
-		COALESCE(pl.playlist_ids,  array[]::uuid[])      AS playlists,
-    	COALESCE(pa.parent_ids,    array[]::uuid[])      AS parents,
-    	COALESCE(ca.child_ids,     array[]::uuid[])      AS children,
-    	COALESCE(sa.sibling_ids,   array[]::uuid[])      AS siblings
+		${sensitiveTagsClause} AS flag_sensitive_content
 	`}
   `}
 FROM ${fromClauses.join(', ')}
@@ -122,10 +102,6 @@ ${random ? '' : `
 	LEFT OUTER JOIN all_karas_sortable AS aks ON aks.fk_kid = ak.pk_kid
 	${forPlayer ? '' : `
 		LEFT JOIN kara_stats         ks   ON ks.fk_kid   = ak.pk_kid
-		LEFT JOIN parents_agg        pa   ON pa.pk_kid   = ak.pk_kid
-		LEFT JOIN children_agg       ca   ON ca.pk_kid   = ak.pk_kid
-		LEFT JOIN siblings_agg       sa   ON sa.pk_kid   = ak.pk_kid
-		LEFT JOIN playlists_agg      pl   ON pl.pk_kid   = ak.pk_kid
 		LEFT JOIN my_favorited       mf   ON mf.fk_kid   = ak.pk_kid
 	`}
   `}
@@ -154,6 +130,7 @@ WHERE ${includeStaging ? 'TRUE' : 'ak.repository != \'Staging\''}
 ORDER BY ${orderClauses.join(',\n')}
 ${limitClause}
 ${offsetClause}
+${random || forPlayer ? '' : ') AS page'}
 `;
 
 export const getAllKarasCount = (
