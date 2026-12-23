@@ -127,7 +127,7 @@ WHERE ${includeStaging ? 'TRUE' : 'ak.repository != \'Staging\''}
 	${filterClauses.map(clause => `AND (${clause})`).reduce((a, b) => (`${a} ${b}`), '')}
 	${whereClauses.length > 0 ? `AND ${whereClauses.join('\nAND ')}` : ''}
 
-ORDER BY ${orderClauses.join(',\n')}
+ORDER BY ${orderClauses.join(',\n')}, ak.pk_kid -- order by kid at last to stabilize result order in case of a tie
 ${limitClause}
 ${offsetClause}
 ${random || forPlayer ? '' : ') AS page'}
