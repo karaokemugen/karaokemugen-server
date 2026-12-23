@@ -50,7 +50,7 @@ export async function selectTags(params: TagParams): Promise<DBTag[]> {
 	const sharedParams = {
 		...filterClauses.params, 
 		tid: params.tid,
-		type: singleType ? params.type : undefined,
+		type: singleType ? +params.type : undefined, // Convert single-entry array 'params.type' to a number
 		collections: withCollections ? collections : undefined,
 	};
 	const queryParams = {
