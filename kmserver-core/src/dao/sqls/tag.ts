@@ -18,7 +18,7 @@ const tagScopeCTEs = (o: {
 	const parts: string[] = [];
 
 	parts.push(`tags_filtered AS (
-	SELECT at.pk_tid
+	SELECT at.*
 	FROM all_tags at
 	WHERE TRUE
 	  ${o.filterClauses.map(c => `AND (${c})`).join('\n\t  ')}
@@ -26,7 +26,7 @@ const tagScopeCTEs = (o: {
 
 	const needsExists = o.withCollections || o.stripEmpty;
 	parts.push(`tags_scoped AS (
-	SELECT tf.pk_tid
+	SELECT tf.*
 	FROM tags_filtered tf${needsExists ? `
 	WHERE EXISTS (
 		SELECT 1
@@ -90,10 +90,9 @@ SELECT at.pk_tid AS tid,
 	${o.singleType
 		? 'coalesce(t_count.karacounttype, 0) AS karacounttype'
 		: 't_count.karacount'}
-FROM all_tags at
+FROM tags_scoped at
 LEFT JOIN t_count ON t_count.fk_tid = at.pk_tid
-WHERE at.pk_tid IN (SELECT pk_tid FROM tags_scoped)
-ORDER BY ${o.orderClause}
+ORDER BY ${o.orderClause}, at.pk_tid -- order by tid at last to stabilize result order in case of a tie
 ${o.limitClause}
 ${o.offsetClause}
 `;
