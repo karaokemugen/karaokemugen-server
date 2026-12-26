@@ -41,4 +41,7 @@ async function migrate() {
 	await client.end();
 }
 
-migrate().catch(err => console.log(err));
+migrate().catch(err => {
+	console.log(err);
+	process.exit(1);
+});

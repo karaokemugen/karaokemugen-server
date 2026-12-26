@@ -13,7 +13,7 @@ if [ ! -f app/config.yml ]; then
     sed -i "s/%UUID%/$(uuidgen)/g" app/config.yml
 fi
 
-gosu node yarn migrate
+gosu node yarn migrate || exit 1
 nginx
 
 gosu node "$@"
