@@ -103,7 +103,7 @@ const nuxtConfig = defineNuxtConfig({
 				},
 			],
 		},
-		workbox: {
+		generateSW: {
 			runtimeCaching: [
 				{
 					urlPattern: '/previews/.*',
