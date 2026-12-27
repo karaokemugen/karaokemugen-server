@@ -44,7 +44,7 @@ export default function suggestionsController(router: Router) {
 					from: req.query.from,
 					size: req.query.size,
 					order: req.query.order,
-					languages: req.query.languages
+					languages: req.query.languages?.split(',')
 				});
 				res.status(200).json(suggestions);
 			} catch (err) {

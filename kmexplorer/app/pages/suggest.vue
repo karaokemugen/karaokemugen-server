@@ -162,7 +162,7 @@
 		const res = await useCustomFetch<SuggestList>('/api/suggestions/random', {
 			params: {
 				size: 5,
-				'languages[]': enabledLanguages.value
+				languages: enabledLanguages.value.length > 0 ? enabledLanguages.value.join() : undefined
 			}
 		});
 		karas.value = res;
@@ -176,7 +176,7 @@
 				size: numberKaraokesByPage,
 				from: (page - 1) * numberKaraokesByPage,
 				order: sort.value[route.name],
-				'languages[]': enabledLanguages.value
+				languages: enabledLanguages.value.length > 0 ? enabledLanguages.value.join() : undefined
 			}
 		});
 		karas.value = res;
