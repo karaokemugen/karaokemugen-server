@@ -107,7 +107,7 @@ export async function createHardsubs() {
 export async function generate() {
 	try {
 		await readAllRepoManifests();
-		const karas = await generateDatabase({validateOnly: false});
+		const karas = await generateDatabase({ validateOnly: false, skipUnknownParents: true });
 		await clearProcessedInboxes(karas);
 		const conf = getConfig();
 		// Download main.zip from gitlab to serve it ourselves
