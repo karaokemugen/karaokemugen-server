@@ -2,7 +2,7 @@ import { convertToASS as srt2ass } from 'convert-srt-to-ass';
 import {createHash} from 'crypto';
 import { execa } from 'execa';
 import { promises as fs } from 'fs';
-import parallel from 'p-map';
+import parallel, { pMapSkip } from 'p-map';
 import { parse, resolve } from 'path';
 
 import { refreshKaraStats, selectAllKaras, selectAllMedias, selectAllYears, selectBaseStats, selectOtherLikedKIDs} from '../dao/kara.js';
@@ -204,7 +204,12 @@ export async function computeSubchecksums() {
 	logger.info('Starting computing checksums', {service});
 	const karas = await getAllKaras({ ignoreCollections: true }, undefined, true);
 	const mapper = async (lyrics: any[]) => {
-		return checksumASS(lyrics);
+		try {
+			return await checksumASS(lyrics);
+		} catch (err) {
+			logger.error(`Unable to compute lyrics checksum for ${lyrics[0]}: ${err}`, { service });
+			return pMapSkip;
+		}
 	};
 	const lyricsMap: Map<string, DBKara> = new Map();
 	for (const kara of karas.content.filter(k => k.lyrics_infos[0]?.filename)) {
