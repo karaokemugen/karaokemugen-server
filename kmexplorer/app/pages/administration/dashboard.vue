@@ -86,7 +86,7 @@
 import type { DBUser } from '%/lib/types/database/user';
 import type { State } from '%/types/state';
 import type { UserList } from '%/types/user';
-import { io } from 'socket.io-client';
+import { io, type Socket } from 'socket.io-client';
 import * as Toast from 'vue-toastification';
 import { useAuthStore } from '~/store/auth';
 import { useConfigStore } from '~/store/config';
@@ -95,12 +95,6 @@ import { useConfigStore } from '~/store/config';
 const useToast = Toast.useToast ?? Toast.default.useToast;
 const { user } = storeToRefs(useAuthStore());
 const { origin } = useRequestURL();
-let socket;
-if (origin.includes('localhost')) {
-	socket = io('localhost:1350');
-} else {
-	socket = io(origin);
-}
 const { t } = useI18n();
 const toast = useToast();
 const { config } = storeToRefs(useConfigStore());
@@ -117,7 +111,10 @@ const current_hardsub_process_start_date = ref<string>();
 if (import.meta.client && !user?.value?.roles?.admin && !user?.value?.roles?.maintainer) throw createError({ statusCode: 404 });
 
 if (import.meta.client && user?.value?.roles?.admin) {
+	let socket: Socket;
+
 	onMounted(() => {
+		socket = io(import.meta.dev ? 'localhost:1350' : origin); // Nuxt's dev server doesn't forward websockets to KM Server
 		socket.on("tasksUpdated", (tasks: [{ text: string }]) => {
 			if (!generation_in_progress.value && tasks.some(v => v.text === 'GENERATING')) generation_in_progress.value = true;
 		});
@@ -140,25 +137,7 @@ if (import.meta.client && user?.value?.roles?.admin) {
 	});
 
 	onUnmounted(() => {
-		socket.off("tasksUpdated", (tasks: [{ text: string }]) => {
-			if (!generation_in_progress.value && tasks.some(v => v.text === 'GENERATING')) generation_in_progress.value = true;
-		});
-		socket.off("statsRefresh", () => {
-			generation_in_progress.value = false;
-			getLastGeneration();
-		});
-		socket.off("hardsubQueueLengthUpdated", (queueLength: number) => {
-			hardsub_queue_length.value = queueLength;
-		});
-		socket.off("hardsubQueueUpdated", (queue: string[]) => {
-			if (queue.length > 0) {
-				current_hardsub_process.value = queue[0];
-				current_hardsub_process_start_date.value = new Date().toLocaleString();
-			} else {
-				current_hardsub_process.value = undefined;
-				current_hardsub_process_start_date.value = undefined;
-			}
-		});
+		socket.disconnect();
 	});
 }
 
