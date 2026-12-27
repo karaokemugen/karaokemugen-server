@@ -126,7 +126,7 @@
 	async function fetch() {
 		loading.value = true;
 		let params: PLParams = {
-			filter: search.value,
+			filter: search.value || undefined,
 			order: (sort.value[route.name] as OrderParam) || undefined,
 			reverseOrder: ['karacount', 'recent', 'duration'].includes(sort.value[route.name]) ? true : undefined
 		};
