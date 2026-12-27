@@ -132,6 +132,10 @@ export function initFrontend(listenPort: number) {
 	}
 	userSubSocketController(ws);
 
+	server.on('error', err => {
+		logger.error(`Unable to listen on port ${port}`, {service, obj: err});
+		process.exit(1);
+	});
 	server.listen(port, () => logger.info(`App listening on ${port}`, {service}));
 }
 

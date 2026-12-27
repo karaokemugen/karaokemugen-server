@@ -1,6 +1,7 @@
 import { randomUUID as uuidV4 } from 'crypto';
 import express, { Express } from 'express';
 import { promises as fs } from 'fs';
+import { isPlainObject } from 'lodash';
 import { resolve } from 'path';
 import { generate } from 'randomstring';
 import { Socket } from 'socket.io';
@@ -187,16 +188,19 @@ export function stopRemote(socket: Socket, reason?: string) {
 }
 
 function proxyHandler(client: Socket, code: string, command: string, data: APIDataProxied, ack: Function) {
+	// Check content since guests can send anything here, including no payload or no callback at all
+	const payload = (isPlainObject(data) ? data : {}) as APIDataProxied;
+	const respond = (res: any) => {
+		if (typeof ack === 'function') ack(res);
+	};
 	// Retrieve server socket
 	const server = remotes.get(code);
 	if (server) {
 		// Emit the command and send response
-		data.headers = client.handshake.headers as any;
-		server.emit(`proxy ${command}`, data, res => {
-			if (ack) ack(res);
-		});
+		payload.headers = client.handshake.headers as any;
+		server.emit(`proxy ${command}`, payload, respond);
 	} else {
-		if (ack) ack({err: true, data: 'Unknown namespace'});
+		respond({err: true, data: 'Unknown namespace'});
 		client.disconnect(true);
 	}
 }
