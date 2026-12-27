@@ -346,13 +346,16 @@ async function drop(event: DragEndEvent) {
 			const result = Array.from(karaokes.value.content);
 			const [removed] = result.splice(initialIndex as number, 1);
 			result.splice(index as number, 0, removed);
+			// fix index to match api behaviour
+			let apiIndex = index + 1;
+			if (index > initialIndex) apiIndex = apiIndex + 1;
 
 			await useCustomFetch('/api/playlist/content/edit', {
 				method: 'PUT',
 				body: {
 					plcids: [id],
 					plcParams: {
-						pos: index as number + 1
+						pos: apiIndex
 					}
 				}
 			});
