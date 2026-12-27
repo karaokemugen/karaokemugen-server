@@ -397,7 +397,7 @@ export async function editUser(username: string, user: User, avatar: Express.Mul
 		if (!username) throw new ErrorKM('NO_USER_PROVIDED', 400, false);
 		username = username.toLowerCase();
 		if (token.username.toLowerCase() !== username && token.roles && !token.roles.admin) throw new ErrorKM('CHECK_YOUR_PRIVILEGES', 403, false);
-		const currentUser = await findUserByName(username, { password: true });
+		const currentUser = await findUserByName(username, { password: true, contact: true });
 		if (!currentUser) throw new ErrorKM('USER_UNKNOWN', 404, false);
 		const mergedUser = merge(cloneDeep(currentUser), cloneDeep(user));
 		mergedUser.login = currentUser.login; // Always use current user instead of the user sent in body
