@@ -19,7 +19,7 @@ await sdk.sourcemap.upload({
 });
 await sdk.release["set-commits"]({
 	orgVersion: version, 
-	commit: `karaokemugen/code/karaokemugen-server@${process.env.CI_COMMIT_SHA}`,
+	commit: `Karaoke Mugen / Code / Karaoke Mugen Server@${process.env.CI_COMMIT_SHA}`,
 });
 
 if (process.env.CI_COMMIT_TAG) {
