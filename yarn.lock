@@ -3861,21 +3861,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/cli@npm:^4.9.0":
-  version: 4.9.0
-  resolution: "@sentry/cli@npm:4.9.0"
-  dependencies:
-    "@sentry/cli-sqlite-wasm": 0.8.59
-  dependenciesMeta:
-    "@sentry/cli-sqlite-wasm":
-      optional: true
-  bin:
-    sentry: dist/bin.cjs
-    sentry-cli: dist/bin.cjs
-  checksum: a39504289c9ecf1bd7a2cf35d029112603cbac725e764386e53821f5d0047d4b53189d308813d0cf51f68f6084958daf53e8a74ec021e7d12ab1b32c96693ff3
-  languageName: node
-  linkType: hard
-
 "@sentry/cloudflare@npm:11.29.0":
   version: 11.29.0
   resolution: "@sentry/cloudflare@npm:11.29.0"
@@ -11121,7 +11106,6 @@ __metadata:
   resolution: "kmserver-core@workspace:kmserver-core"
   dependencies:
     "@hiogawa/flac-picture": ^1.0.0-pre.5
-    "@sentry/cli": ^4.9.0
     "@sentry/node": ^11.29.0
     "@sentry/tracing": ^7.120.4
     "@stylistic/eslint-plugin": ^6.1.1
@@ -11203,6 +11187,7 @@ __metadata:
     read-package-up: ^12.0.0
     rimraf: ^6.1.6
     sanitize-filename: ^1.6.5
+    sentry: ^4.9.0
     slug: ^12.0.1
     socket.io: ^4.8.4
     source-map-support: ^0.5.21
@@ -15173,6 +15158,20 @@ __metadata:
   bin:
     sentry: dist/bin.cjs
   checksum: 5e18860e94718c6f7a3fde64c29881076d2e3f0bc5176dce1fecae9f30ce76c18e27294ddbb393e1059da52d9c2a04f249183beb7e8c5eafe25130df6fb5f368
+  languageName: node
+  linkType: hard
+
+"sentry@npm:^4.9.0":
+  version: 4.9.0
+  resolution: "sentry@npm:4.9.0"
+  dependencies:
+    "@sentry/cli-sqlite-wasm": 0.8.59
+  dependenciesMeta:
+    "@sentry/cli-sqlite-wasm":
+      optional: true
+  bin:
+    sentry: dist/bin.cjs
+  checksum: f399079124b21210bc1440f5b429a21c2a9fc1b2341a09f2d2a8e9cb26f6cb2609bfb7641f91065b7408b5df44186f22346f89215a5e804113d955fdecc6f091
   languageName: node
   linkType: hard
 
