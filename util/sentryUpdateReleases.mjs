@@ -5,24 +5,26 @@ import createSentrySDK from 'sentry';
 
 const { version } = JSON.parse(await fs.readFile(resolve(findWorkspaceRoot(), 'package.json'), 'utf-8'));
 
-const sdk = new createSentrySDK(null, {
+const sdk = createSentrySDK({
 	authToken: process.env.SENTRYTOKEN,
 	org: 'karaoke-mugen'
 });
 
-await sdk.releases.new(version, { projects: ['km-server'] });
-await sdk.releases.uploadSourceMaps(version, {
-	rewrite: false,
-	include: [resolve(findWorkspaceRoot(), 'kmserver-core/dist')],
-	projects: ['km-server']
+await sdk.release.create({ orgVersion: version, project: 'km-server' });
+await sdk.sourcemap.upload({
+	noRewrite: false,
+	directory: resolve(findWorkspaceRoot(), 'kmserver-core/dist'),
+	target: 'km-server',
+	release: version
 });
-await sdk.releases.setCommits(version, {
-	repo: 'Karaoke Mugen / Code / Karaoke Mugen Server',
-	commit: process.env.CI_COMMIT_SHA,
+await sdk.release["set-commits"]({
+	orgVersion: version, 
+	commit: `karaokemugen/code/karaokemugen-server@${process.env.CI_COMMIT_SHA}`,
 });
 
 if (process.env.CI_COMMIT_TAG) {
-	await sdk.releases.newDeploy(version, {
-		env: 'release',
+	await sdk.release.deploy({
+		orgVersion: version, 
+		environment: 'release',
 	});
 }
