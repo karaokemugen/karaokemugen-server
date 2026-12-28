@@ -1,3 +1,46 @@
+# 2026.12.28
+
+## Changes
+- Updated dependencies
+- Translations: Updated german, french, spanish, japanese, polish and breton
+- Remove JPG previews at startup
+- Optimize bundle size
+- Keep original extension for uploaded files
+- Add more infos in admin dashboard
+- Send an email when inbox is deleted after timeout
+- Add Privacy Policy markdown file
+  - if `Frontend.PrivacyPolicy: true` in config, a file named privacy_policy.md in app/data will be loaded
+- Add collections to frontend cache
+- Improve some query performance
+- Added repository rules validation to kara creation/edit
+- Document setup of alternative repo CI validation with docker
+- Switch component framework from oruga to reka-ui
+- Add and run browser tests in CI
+- Add cooldown for remote code generation
+- Comment mugen.re specific properties in sample config
+- Update logs
+- Update some errors handling
+- Skip parents that are not found instead of failing the generation
+
+## Fixes
+- Add auth header to file upload
+- Forbid localhost from being added to servers
+- Fixed display_type is not used in playlist contents
+- Fixed kitsu type
+- Do no send inbox issue to Gitlab when Gitlab.Enabled is false
+- Do not block edit requests if quota has been reached
+- Fixed somes validators
+- Fixed tags API with collections
+- Fixed alphabetic sort
+- Write hardsub files to temporary filename until it finishes encoding
+- Do not count banned sessions in the song statistics
+- Delete the statistics of removed songs
+- Exit with an error code when a migration fails
+- Keep the users contact info when editing an user
+- Fixed reorder in playlist
+- Fixed array in query param with Express 5
+- Fixed get playlists without filter
+
 # 2026.09.13
 
 ## Changes
