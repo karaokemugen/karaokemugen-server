@@ -1,6 +1,6 @@
 {
   "name": "kmserver-core",
-  "version": "2026.02.01",
+  "version": "2026.12.28",
   "description": "API Server for KMServer",
   "exports": "./src/index.js",
   "type": "module",

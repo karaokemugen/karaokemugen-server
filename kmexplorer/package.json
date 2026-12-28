@@ -1,7 +1,7 @@
 {
   "name": "kmexplorer",
   "private": true,
-  "version": "2026.02.01",
+  "version": "2026.12.28",
   "scripts": {
     "build": "nuxt build",
     "watch": "nuxt dev",
