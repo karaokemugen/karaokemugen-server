@@ -1,3 +1,55 @@
+# 2026.09.13
+
+## Changes
+- Updated dependencies
+- Updated Express dependency to version 5
+- Translations: Add czech support
+- Translations: Updated german, french, english, spanish, japanese, tamil and breton
+- Update sample config
+- Use host instance for page title
+- Update logs
+- Update Import/export of playlists
+- Update some errors handling
+- Song issues now have username set at the beginning
+- Remove build kmexplorer in kmserver-core
+- Big performance boost to main kara query by using CTEs for kara relations and stats
+- Prefill the username field in issues if user is logged in
+- Comment is now required for edit song
+- `System.Repositories[XX].Git.ProjectID` has been removed.
+  - The property `projectID` has been added in the repository manifest.
+- Add media size to issue when a kara is edited
+- Rework validation with zod
+- Add option to force login to send suggestions and problem
+- Serve previews as .avif instead of .jpg
+- Add link to contributor profile in contributor dashboard
+- Process preview generation sequentially
+- Add docker healthcheck
+- Thumbnail creation optimizations
+
+## Fixes
+
+- Fixed bluesky regexp
+- Fixed fallback to english if no user language recognized
+- Fixed quota reached error when editing an inbox or a song
+- Fixed send error to Sentry if sentry attribute is undefined
+- Fixed SENTRY_TEST disable Sentry if false
+- Fixed sendMail only if mail is not null
+- Fixed reason label for inbox
+- Fixed return inbox to sent status after unassignement of maintainer
+- Fixed issue title edit for imports
+- Fixed inbox status change to sent behavior
+- Fixed stats display in karacard
+- Fixed favorites display by added date
+- Fixed issue username not being filled properly
+- Fixed played and requested recently display
+- Import playlist items sequentially
+- Fixed update labels when edit a gitlab issue
+- Remove nulls from array when writing/reading kara and tag files
+- Fixed 'rejected by null' for inboxes
+- Fixed created_at property being overwrite on inbox modifications
+- Reset issue status when unassigning from inbox only when status is in_review
+- Fixed Favorites button isn't updating
+
 # 2026.02.01
 
 ## Changes
